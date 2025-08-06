@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.biblioteca.mapper.LibroMapper">
+
+    <resultMap id="LibroResultMap" type="Libro">
+        <id property="id" column="id"/>
+        <result property="titulo" column="titulo"/>
+        <result property="autor" column="autor"/>
+        <result property="isbn" column="isbn"/>
+        <result property="editorial" column="editorial"/>
+        <result property="anioPublicacion" column="anio_publicacion"/>
+        <result property="categoria" column="categoria"/>
+        <result property="fechaRegistro" column="fecha_registro"/>
+    </resultMap>
+
+    <resultMap id="LibroWithInventoryResultMap" type="Libro" extends="LibroResultMap">
+        <result property="cantidadTotal" column="cantidad_total"/>
+        <result property="cantidadDisponible" column="cantidad_disponible"/>
+        <result property="cantidadPrestada" column="cantidad_prestada"/>
+        <result property="ubicacion" column="ubicacion"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="LibroResultMap">
+        SELECT * FROM libros ORDER BY titulo
+    </select>
+
+    <select id="findAllWithInventory" resultMap="LibroWithInventoryResultMap">
+        SELECT l.*, i.cantidad_total, i.cantidad_disponible, i.cantidad_prestada, i.ubicacion
+        FROM libros l
+        LEFT JOIN inventario i ON l.id = i.libro_id
+        ORDER BY l.titulo
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="LibroResultMap">
+        SELECT * FROM libros WHERE id = #{id}
+    </select>
+
+    <select id="findByIdWithInventory" parameterType="Long" resultMap="LibroWithInventoryResultMap">
+        SELECT l.*, i.cantidad_total, i.cantidad_disponible, i.cantidad_prestada, i.ubicacion
+        FROM libros l
+        LEFT JOIN inventario i ON l.id = i.libro_id
+        WHERE l.id = #{id}
+    </select>
+
+    <select id="findByTitulo" parameterType="String" resultMap="LibroResultMap">
+        SELECT * FROM libros 
+        WHERE UPPER(titulo) LIKE UPPER('%' || #{titulo} || '%')
+        ORDER BY titulo
+    </select>
+
+    <select id="findByAutor" parameterType="String" resultMap="LibroResultMap">
+        SELECT * FROM libros 
+        WHERE UPPER(autor) LIKE UPPER('%' || #{autor} || '%')
+        ORDER BY autor, titulo
+    </select>
+
+    <select id="findByCategoria" parameterType="String" resultMap="LibroResultMap">
+        SELECT * FROM libros 
+        WHERE UPPER(categoria) = UPPER(#{categoria})
+        ORDER BY titulo
+    </select>
+
+    <insert id="insert" parameterType="Libro">
+        <selectKey keyProperty="id" resultType="Long" order="BEFORE">
+            SELECT seq_libros.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO libros (id, titulo, autor, isbn, editorial, anio_publicacion, categoria, fecha_registro)
+        VALUES (#{id}, #{titulo}, #{autor}, #{isbn}, #{editorial}, #{anioPublicacion}, #{categoria}, SYSDATE)
+    </insert>
+
+    <update id="update" parameterType="Libro">
+        UPDATE libros SET
+            titulo = #{titulo},
+            autor = #{autor},
+            isbn = #{isbn},
+            editorial = #{editorial},
+            anio_publicacion = #{anioPublicacion},
+            categoria = #{categoria}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM libros WHERE id = #{id}
+    </delete>
+
+</mapper>

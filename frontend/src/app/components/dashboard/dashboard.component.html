@@ -1,0 +1,184 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <h1 class="mb-4">Dashboard - Sistema de Biblioteca</h1>
+      
+      <!-- Tarjetas de estadísticas -->
+      <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                    Total de Libros
+                  </div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800">{{ totalLibros }}</div>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-book fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                    Libros Disponibles
+                  </div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800">{{ librosDisponibles }}</div>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                    Préstamos Activos
+                  </div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800">{{ prestamosActivos }}</div>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-exchange-alt fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                    Préstamos Vencidos
+                  </div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800">{{ prestamosVencidos }}</div>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenido principal -->
+      <div class="row">
+        <!-- Libros recientes -->
+        <div class="col-lg-6 mb-4">
+          <div class="card shadow">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+              <h6 class="m-0 font-weight-bold text-primary">Libros Recientes</h6>
+              <a routerLink="/libros" class="btn btn-sm btn-primary">Ver todos</a>
+            </div>
+            <div class="card-body">
+              <div *ngIf="loading" class="text-center">
+                <div class="spinner-border spinner-border-sm" role="status"></div>
+              </div>
+              <div *ngIf="!loading && librosRecientes.length === 0" class="text-muted text-center">
+                No hay libros registrados
+              </div>
+              <div *ngIf="!loading && librosRecientes.length > 0">
+                <div *ngFor="let libro of librosRecientes" class="d-flex align-items-center mb-3">
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">{{ libro.titulo }}</div>
+                    <div class="text-muted small">{{ libro.autor }}</div>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-secondary">{{ libro.categoria }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Préstamos vencidos -->
+        <div class="col-lg-6 mb-4">
+          <div class="card shadow">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+              <h6 class="m-0 font-weight-bold text-danger">Préstamos Vencidos</h6>
+              <a routerLink="/prestamos" class="btn btn-sm btn-danger">Ver todos</a>
+            </div>
+            <div class="card-body">
+              <div *ngIf="loading" class="text-center">
+                <div class="spinner-border spinner-border-sm" role="status"></div>
+              </div>
+              <div *ngIf="!loading && prestamosVencidosList.length === 0" class="text-muted text-center">
+                No hay préstamos vencidos
+              </div>
+              <div *ngIf="!loading && prestamosVencidosList.length > 0">
+                <div *ngFor="let prestamo of prestamosVencidosList" class="d-flex align-items-center mb-3">
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">{{ prestamo.tituloLibro }}</div>
+                    <div class="text-muted small">{{ prestamo.nombreEstudiante }}</div>
+                  </div>
+                  <div class="text-end">
+                    <small class="text-danger">
+                      Vencido: {{ prestamo.fechaDevolucionEsperada | date:'dd/MM/yyyy' }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card shadow">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Acciones Rápidas</h6>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <button class="btn btn-primary btn-lg w-100" routerLink="/libros/nuevo">
+                    <i class="fas fa-plus-circle mb-2"></i><br>
+                    Agregar Libro
+                  </button>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <button class="btn btn-success btn-lg w-100" routerLink="/prestamos/nuevo">
+                    <i class="fas fa-handshake mb-2"></i><br>
+                    Nuevo Préstamo
+                  </button>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <button class="btn btn-info btn-lg w-100" routerLink="/libros">
+                    <i class="fas fa-search mb-2"></i><br>
+                    Buscar Libros
+                  </button>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <button class="btn btn-warning btn-lg w-100" (click)="cargarDashboard()">
+                    <i class="fas fa-sync mb-2"></i><br>
+                    Actualizar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

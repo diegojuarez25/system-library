@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.biblioteca.mapper.PrestamoMapper">
+
+    <resultMap id="PrestamoResultMap" type="Prestamo">
+        <id property="id" column="id"/>
+        <result property="libroId" column="libro_id"/>
+        <result property="estudianteId" column="estudiante_id"/>
+        <result property="fechaPrestamo" column="fecha_prestamo"/>
+        <result property="fechaDevolucionEsperada" column="fecha_devolucion_esperada"/>
+        <result property="fechaDevolucionReal" column="fecha_devolucion_real"/>
+        <result property="estado" column="estado"/>
+        <result property="observaciones" column="observaciones"/>
+    </resultMap>
+
+    <resultMap id="PrestamoWithDetailsResultMap" type="Prestamo" extends="PrestamoResultMap">
+        <result property="tituloLibro" column="titulo_libro"/>
+        <result property="autorLibro" column="autor_libro"/>
+        <result property="nombreEstudiante" column="nombre_estudiante"/>
+        <result property="codigoEstudiante" column="codigo_estudiante"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="PrestamoResultMap">
+        SELECT * FROM prestamos ORDER BY fecha_prestamo DESC
+    </select>
+
+    <select id="findAllWithDetails" resultMap="PrestamoWithDetailsResultMap">
+        SELECT p.*, 
+               l.titulo as titulo_libro, 
+               l.autor as autor_libro,
+               (e.nombres || ' ' || e.apellidos) as nombre_estudiante,
+               e.codigo_estudiante
+        FROM prestamos p
+        JOIN libros l ON p.libro_id = l.id
+        JOIN estudiantes e ON p.estudiante_id = e.id
+        ORDER BY p.fecha_prestamo DESC
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="PrestamoResultMap">
+        SELECT * FROM prestamos WHERE id = #{id}
+    </select>
+
+    <select id="findByIdWithDetails" parameterType="Long" resultMap="PrestamoWithDetailsResultMap">
+        SELECT p.*, 
+               l.titulo as titulo_libro, 
+               l.autor as autor_libro,
+               (e.nombres || ' ' || e.apellidos) as nombre_estudiante,
+               e.codigo_estudiante
+        FROM prestamos p
+        JOIN libros l ON p.libro_id = l.id
+        JOIN estudiantes e ON p.estudiante_id = e.id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="findByEstudiante" parameterType="Long" resultMap="PrestamoWithDetailsResultMap">
+        SELECT p.*, 
+               l.titulo as titulo_libro, 
+               l.autor as autor_libro,
+               (e.nombres || ' ' || e.apellidos) as nombre_estudiante,
+               e.codigo_estudiante
+        FROM prestamos p
+        JOIN libros l ON p.libro_id = l.id
+        JOIN estudiantes e ON p.estudiante_id = e.id
+        WHERE p.estudiante_id = #{estudianteId}
+        ORDER BY p.fecha_prestamo DESC
+    </select>
+
+    <select id="findByLibro" parameterType="Long" resultMap="PrestamoWithDetailsResultMap">
+        SELECT p.*, 
+               l.titulo as titulo_libro, 
+               l.autor as autor_libro,
+               (e.nombres || ' ' || e.apellidos) as nombre_estudiante,
+               e.codigo_estudiante
+        FROM prestamos p
+        JOIN libros l ON p.libro_id = l.id
+        JOIN estudiantes e ON p.estudiante_id = e.id
+        WHERE p.libro_id = #{libroId}
+        ORDER BY p.fecha_prestamo DESC
+    </select>
+
+    <select id="findByEstado" parameterType="String" resultMap="PrestamoWithDetailsResultMap">
+        SELECT p.*, 
+               l.titulo as titulo_libro, 
+               l.autor as autor_libro,
+               (e.nombres || ' ' || e.apellidos) as nombre_estudiante,
+               e.codigo_estudiante
+        FROM prestamos p
+        JOIN libros l ON p.libro_id = l.id
+        JOIN estudiantes e ON p.estudiante_id = e.id
+        WHERE p.estado = #{estado}
+        ORDER BY p.fecha_prestamo DESC
+    </select>
+
+    <select id="findVencidos" resultMap="PrestamoWithDetailsResultMap">
+        SELECT p.*, 
+               l.titulo as titulo_libro, 
+               l.autor as autor_libro,
+               (e.nombres || ' ' || e.apellidos) as nombre_estudiante,
+               e.codigo_estudiante
+        FROM prestamos p
+        JOIN libros l ON p.libro_id = l.id
+        JOIN estudiantes e ON p.estudiante_id = e.id
+        WHERE p.estado = 'ACTIVO' 
+        AND p.fecha_devolucion_esperada < SYSDATE
+        ORDER BY p.fecha_devolucion_esperada
+    </select>
+
+    <insert id="insert" parameterType="Prestamo">
+        <selectKey keyProperty="id" resultType="Long" order="BEFORE">
+            SELECT seq_prestamos.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO prestamos (id, libro_id, estudiante_id, fecha_prestamo, 
+                              fecha_devolucion_esperada, estado, observaciones)
+        VALUES (#{id}, #{libroId}, #{estudianteId}, SYSDATE, 
+                #{fechaDevolucionEsperada}, 'ACTIVO', #{observaciones})
+    </insert>
+
+    <update id="update" parameterType="Prestamo">
+        UPDATE prestamos SET
+            fecha_devolucion_real = #{fechaDevolucionReal},
+            estado = #{estado},
+            observaciones = #{observaciones}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM prestamos WHERE id = #{id}
+    </delete>
+
+</mapper>
